@@ -914,6 +914,12 @@ fi
 echo ""
 if confirm_yn "Create NeoVim symlinks? (Y/n): " y; then
   mkdir -p "$HOME/.config"
+  # A pre-existing real directory must be moved aside: `ln -sfn` only replaces
+  # an existing *symlink*; given a real directory it creates the link INSIDE
+  # it (~/.config/nvim/nvim), leaving the stale config in effect.
+  if [ -d "$HOME/.config/nvim" ] && [ ! -L "$HOME/.config/nvim" ]; then
+    mv "$HOME/.config/nvim" "$HOME/.config/nvim_orig"
+  fi
   ln -sfn "${SCRIPT_DIR}/nvim" "$HOME/.config/nvim"
   echo -e "\t${GREEN}Symlinks created!${NC}"
 
@@ -969,6 +975,11 @@ if command -v zellij >/dev/null 2>&1; then
 
   if confirm_yn "Create Zellij symlinks? (Y/n): " y; then
     mkdir -p "$HOME/.config"
+    # See the matching guard in the NeoVim block: without it a real
+    # ~/.config/zellij dir yields ~/.config/zellij/zellij -> repo.
+    if [ -d "$HOME/.config/zellij" ] && [ ! -L "$HOME/.config/zellij" ]; then
+      mv "$HOME/.config/zellij" "$HOME/.config/zellij_orig"
+    fi
     ln -sfn "${SCRIPT_DIR}/zellij" "$HOME/.config/zellij"
     echo -e "\t${GREEN}Symlinks created!${NC}"
   else
